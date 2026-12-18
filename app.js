@@ -213,6 +213,56 @@ function progressDots(el, count, current) {
     `<i class="${i === current ? 'on' : i < current ? 'done' : ''}"></i>`).join('');
 }
 
+/* ------------------------------------------------------------------ class (grade)
+   Asked once, kept on the device. It picks which games show, in what order, and how hard they are. */
+const GRADES = {
+  prekg: { name: 'Pre-KG', games: ['trace', 'dots', 'animals', 'abc'], trace: 5, dots: 4, pick: [3, 3] },
+  lkg: { name: 'LKG', games: ['abc', 'trace', 'letters', 'dots', 'animals'], trace: 9, dots: 6, pick: [3, 4] },
+  ukg: { name: 'UKG', games: ['letters', 'words', 'abc', 'dots', 'animals', 'trace'], trace: 9, dots: 7, pick: [4, 4], blank: 'first' },
+  first: { name: '1st Std', games: ['words', 'letters', 'dots', 'animals', 'abc', 'trace'], trace: 9, dots: 7, pick: [4, 4], blank: 'middle' },
+};
+const Grade = {
+  get id() { try { return localStorage.getItem('popo.grade'); } catch (e) { return this.mem || null; } },
+  set id(g) { this.mem = g; try { localStorage.setItem('popo.grade', g); } catch (e) { /* keep in memory */ } },
+  get g() { return GRADES[this.id] || GRADES.lkg; },
+  apply() {
+    const g = this.g, menu = $('#play .menu');
+    let stash = $('.card-stash');
+    if (!stash) { stash = document.createElement('div'); stash.className = 'card-stash'; menu.after(stash); }
+    const cards = {};
+    $$('.card[data-go]').forEach(c => { cards[c.dataset.go] = c; stash.appendChild(c); });
+    g.games.forEach((id, i) => { cards[id].style.setProperty('--i', i + 1); menu.appendChild(cards[id]); });
+    menu.dataset.n = g.games.length;
+    $$('.grade-name').forEach(e => { e.textContent = g.name; });
+  },
+  ask(then) {
+    const box = $('#grade');
+    $$('.gcard').forEach(b => b.classList.toggle('on', b.dataset.grade === this.id));
+    box.classList.add('show');
+    box.setAttribute('aria-hidden', 'false');
+    roll($('#grade-q'), 'Which class are you in?');
+    setTimeout(() => Voice.say('Hello! Which class are you in? Pre K G, L K G, U K G, or first standard?'), 400);
+    this.then = then;
+  },
+};
+$$('.gcard').forEach(b => b.addEventListener('click', () => {
+  Sfx.win();
+  Grade.id = b.dataset.grade;
+  Grade.apply();
+  $$('.gcard').forEach(x => x.classList.toggle('on', x === b));
+  Voice.say(`Yay! ${Grade.g.name === '1st Std' ? 'First standard' : Grade.g.name.replace(/(.)(?=.)/g, '$1 ')}! Let's play!`);
+  setTimeout(() => {
+    const box = $('#grade');
+    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).onfinish = () => {
+      box.classList.remove('show');
+      box.setAttribute('aria-hidden', 'true');
+    };
+    bunny('cheer', 1800);
+    popo('cheer', 1800, $('#home-popo'));
+    const t = Grade.then; Grade.then = null; if (t) t();
+  }, 900);
+}));
+
 /* ------------------------------------------------------------------ stickers
    One sticker for every three stars, in a fixed order (no random prizes). 18 to collect. */
 const SESSION_START = Date.now();
@@ -263,7 +313,11 @@ const Opening = {
   playing: false,
   start() {
     const op = $('#opening');
-    if (location.hash || still()) { op.style.display = 'none'; return; }
+    if (location.hash || still()) {
+      op.style.display = 'none';
+      if (this.onend) { const f = this.onend; this.onend = null; setTimeout(f, 300); }
+      return;
+    }
     this.playing = true;
     op.classList.add('play');
     roll($('.op-title', op), 'Popo', { from: 1.4, gap: 0.09 });
@@ -305,6 +359,7 @@ const Opening = {
     const op = $('#opening');
     op.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).onfinish = () => { op.style.display = 'none'; };
     if (!$('#home-title i')) roll($('#home-title'), 'Popo', { gap: 0.07 });
+    if (this.onend) { const f = this.onend; this.onend = null; setTimeout(f, 500); }
   },
 };
 
@@ -354,7 +409,7 @@ $('#film-video').addEventListener('ended', () => Film.close());
 $('#film-video').addEventListener('error', () => Film.close());   // offline: no film, carry on
 
 /* ------------------------------------------------------------------ the hub: surprise gift and balloons */
-const GAMES = [['abc', 'the A B C', '#FF6B6B'], ['letters', 'writing letters', '#A78BFA'], ['trace', 'drawing lines', '#5CCB7A'],
+const GAMES = [['words', 'words', '#FF8FAB'], ['abc', 'the A B C', '#FF6B6B'], ['letters', 'writing letters', '#A78BFA'], ['trace', 'drawing lines', '#5CCB7A'],
   ['dots', 'join the dots', '#FFB43D'], ['animals', 'find the animals', '#43A8F2']];
 let lastSurprise = '';
 $('#gift').addEventListener('click', () => {
@@ -374,7 +429,7 @@ $('#gift').addEventListener('click', () => {
     document.body.appendChild(s);
     setTimeout(() => s.parentNode && s.parentNode.removeChild(s), 1100);
   }
-  const pick = rand(GAMES.filter(gm => gm[0] !== lastSurprise));
+  const pick = rand(GAMES.filter(gm => gm[0] !== lastSurprise && Grade.g.games.includes(gm[0])));
   lastSurprise = pick[0];
   popo('cheer', 1600, $('#home-popo'));
   bunny('cheer', 1600);
@@ -422,6 +477,7 @@ const Balloons = {
   },
 };
 Balloons.start();
+$('#home-grade').addEventListener('click', () => { Sfx.pop(); Grade.ask(); });
 $('#home-book').addEventListener('click', () => {
   Sfx.pop();
   const r = $('#home-book').getBoundingClientRect();
@@ -436,7 +492,10 @@ Screens.play = {
 const VIDEOS = [
   { id: 'meet_popo', title: 'Meet Popo', src: 'assets/meet_popo.mp4', poster: 'assets/film_poster.webp', dur: '0:24', c: '#43A8F2', t: '#1F7CC8' },
   { id: 'bunny_hello', title: 'Bunny says hi', src: 'assets/bunny_hello.mp4', poster: 'assets/bunny_poster.webp', dur: '0:07', c: '#A78BFA', t: '#7C5CD6' },
+  { id: 'rainy_picnic', title: 'The Rainy Picnic', src: 'assets/story_rain.mp4', poster: 'assets/story_rain.webp', dur: '0:45', c: '#3BB3C3', t: '#1F7C8A', story: true },
+  { id: 'five_apples', title: 'Five Red Apples', src: 'assets/story_apples.mp4', poster: 'assets/story_apples.webp', dur: '0:46', c: '#FF7A6B', t: '#C8483B', story: true },
 ];
+const SHELF = ['rainy_picnic', 'five_apples', 'meet_popo', 'bunny_hello'].map(id => VIDEOS.find(v => v.id === id));
 const Watched = {
   get list() { try { return JSON.parse(localStorage.getItem('popo.watched') || '[]'); } catch (e) { return this.mem || []; } },
   add(id) {
@@ -452,12 +511,12 @@ Screens.watch = {
     const seen = Watched.list;
     const shelf = $('#shelf');
     shelf.innerHTML = '';
-    VIDEOS.forEach((v, i) => {
+    SHELF.forEach((v, i) => {
       const b = document.createElement('button');
       b.className = 'vcard lift';
       b.style.cssText = `--i:${i + 1};--c:${v.c};--t:${v.t}`;
       b.setAttribute('aria-label', 'Watch ' + v.title);
-      b.innerHTML = `<img src="${v.poster}" alt=""><span class="vplay">▶</span><span class="dur">${v.dur}</span>` +
+      b.innerHTML = `<span class="vimg"><img src="${v.poster}" alt="">${v.story ? '<span class="tag">📖 Story</span>' : ''}</span><span class="vplay">▶</span><span class="dur">${v.dur}</span>` +
         (seen.includes(v.id) ? '' : '<span class="new">NEW</span>') + `<span class="vt">${v.title}</span>`;
       b.addEventListener('click', () => {
         Sfx.pop();
@@ -825,7 +884,7 @@ Screens.trace = {
   lv: 0,
   enter() { this.load(this.lv); },
   load(lv) {
-    const n = TRACE_LEVELS.length;
+    const n = Grade.g.trace;
     this.lv = (lv + n) % n;
     const L = TRACE_LEVELS[this.lv];
     roll($('#trace-title'), L.name);
@@ -924,7 +983,7 @@ Screens.dots = {
   svg: $('#dots-svg'),
   enter() { this.load(this.lv); },
   load(lv) {
-    const n = DOT_LEVELS.length;
+    const n = Grade.g.dots;
     this.lv = (lv + n) % n;
     const L = DOT_LEVELS[this.lv];
     this.next = 0;
@@ -1037,7 +1096,7 @@ Screens.animals = {
     this.nextRound();
   },
   nextRound() {
-    const n = this.round < 2 ? 3 : 4;
+    const n = Grade.g.pick[this.round < 2 ? 0 : 1];
     const pool = ANIMALS.filter(a => !this.used.includes(a));
     const target = rand(pool);
     this.used.push(target);
@@ -1092,6 +1151,72 @@ Screens.animals = {
 };
 $('#animal-say').addEventListener('click', () => { Sfx.pop(); Screens.animals.ask(); });
 
+/* ================================================================== WORDS
+   A picture and its word with one letter missing: UKG misses the first letter, 1st Std the middle one. */
+const WORDS = [['cat', '🐈'], ['dog', '🐕'], ['sun', '☀️'], ['hat', '🎩'], ['pig', '🐖'], ['bus', '🚌'], ['hen', '🐔'],
+  ['fox', '🦊'], ['box', '📦'], ['bed', '🛏️'], ['pen', '🖊️'], ['map', '🗺️'], ['van', '🚐'], ['rat', '🐀'], ['ant', '🐜'],
+  ['egg', '🥚'], ['jam', '🍯'], ['web', '🕸️'], ['cup', '🥤'], ['bat', '🦇'], ['leg', '🦵'], ['net', '🥅'], ['mug', '☕'], ['owl', '🦉']];
+const WORD_ROUNDS = 5;
+Screens.words = {
+  enter() { this.round = 0; this.used = []; this.next(); },
+  next() {
+    const w = rand(WORDS.filter(x => !this.used.includes(x)));
+    this.used.push(w);
+    this.w = w;
+    this.at = Grade.g.blank === 'middle' ? 1 : 0;
+    this.locked = false;
+    const right = w[0][this.at];
+    const pool = this.at === 1 ? 'aeiou' : 'bcdfghjlmnprstvw';
+    const wrong = shuffle(pool.split('').filter(ch => ch !== right)).slice(0, 2);
+    roll($('#words-title'), this.at === 1 ? 'Middle sound' : 'First sound');
+    $('#words-progress').innerHTML = Array.from({ length: WORD_ROUNDS },
+      (_, i) => `<span class="${i < this.round ? 'on' : ''}">⭐</span>`).join('');
+    $('#word-pic').textContent = w[1];
+    $('#word-text').innerHTML = w[0].split('').map((ch, i) => i === this.at ? '<i>&nbsp;</i>' : `<span>${ch}</span>`).join('');
+    const box = $('#word-choices');
+    box.innerHTML = '';
+    shuffle([right, ...wrong]).forEach((ch, i) => {
+      const b = document.createElement('button');
+      b.textContent = ch;
+      b.style.animationDelay = 0.1 + i * 0.08 + 's';
+      b.setAttribute('aria-label', ch);
+      b.onclick = () => this.pick(b, ch);
+      box.appendChild(b);
+    });
+    $('.word-card').style.animation = 'none'; void $('.word-card').offsetWidth; $('.word-card').style.animation = '';
+    this.ask();
+  },
+  ask() {
+    Voice.say(`${this.w[0]}. Which letter is missing?`);
+    popo('think', 1800);
+  },
+  pick(b, ch) {
+    if (this.locked) return;
+    const right = this.w[0][this.at];
+    if (ch === right) {
+      this.locked = true;
+      b.classList.add('right');
+      const gap = $('#word-text i');
+      gap.textContent = ch;
+      gap.classList.add('fill');
+      Sfx.good();
+      popo('happy', 1500);
+      Voice.say(`Yes! ${this.w[0].split('').join(', ')}. ${this.w[0]}!`);
+      this.round++;
+      setTimeout(() => {
+        if (this.round >= WORD_ROUNDS) celebrate(() => this.enter());
+        else this.next();
+      }, 2300);
+    } else {
+      b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+      Sfx.oops();
+      popo('oops', 1500);
+      Voice.say(`Not ${ch}. Listen: ${this.w[0]}.`);
+    }
+  },
+};
+$('#words-say').addEventListener('click', () => { Sfx.pop(); Screens.words.ask(); });
+
 /* ================================================================== start */
 let resizeTimer = 0;
 window.addEventListener('resize', () => {
@@ -1103,6 +1228,8 @@ window.addEventListener('resize', () => {
     }
   }, 150);
 });
+Grade.apply();
+if (!Grade.id) Opening.onend = () => Grade.ask();
 if (!location.hash && !Film.seen()) Film.open(false, () => Opening.start());
 else Opening.start();
 route();

@@ -31,6 +31,7 @@
     <header class="home-top">
       <h1 id="home-title">Popo</h1>
       <div class="hero-row lift" style="--i:2">
+        <button id="home-grade" class="book-pill grade-pill" aria-label="Change class">🎒 <span class="grade-name">Pre-KG</span></button>
         <button id="home-book" class="book-pill" aria-label="My sticker book">📒 <span class="sticker-count">0</span></button>
         <div class="star-pill">⭐ <span class="star-count">0</span></div>
       </div>
@@ -58,6 +59,7 @@
       <button class="card lift" data-go="letters" style="--i:2;--c:#A78BFA;--t:#7C5CD6;--bg:#EEE7FF"><img src="assets/art_icon_letters.webp" alt=""><span>Write ABC</span></button>
       <button class="card lift" data-go="trace" style="--i:3;--c:#5CCB7A;--t:#2E9E4F;--bg:#DFF6E6"><img src="assets/art_icon_trace.webp" alt=""><span>Draw Lines</span></button>
       <button class="card lift" data-go="dots" style="--i:4;--c:#FFB43D;--t:#D48A12;--bg:#FFF0D4"><img src="assets/art_icon_dots.webp" alt=""><span>Join Dots</span></button>
+      <button class="card lift" data-go="words" style="--i:6;--c:#FF8FAB;--t:#D9547A;--bg:#FFE6EE"><img src="assets/art_icon_words.webp" alt=""><span>Words</span></button>
       <button class="card lift" data-go="animals" style="--i:5;--c:#43A8F2;--t:#1F7CC8;--bg:#DDF0FF"><img src="assets/art_icon_animals.webp" alt=""><span>Find Animals</span></button>
     </nav>
   </section>
@@ -164,6 +166,33 @@
     <div id="animal-progress" class="progress stars"></div>
     <main id="animal-stage" class="stage"></main>
   </section>
+
+  <!-- WORDS: which letter is missing? (UKG and 1st Std) -->
+  <section id="words" class="screen">
+    <header class="topbar">
+      <button class="btn-round home-btn" aria-label="Back to games">🏠</button>
+      <h2 id="words-title">Words</h2>
+      <button class="btn-round" id="words-say" aria-label="Say again">🔊</button>
+      <img class="popo-mini" src="assets/popo_idle.webp" alt="">
+    </header>
+    <div id="words-progress" class="progress stars"></div>
+    <main class="stage words-stage">
+      <div class="word-card"><span id="word-pic" class="word-pic"></span><div id="word-text" class="word-text"></div></div>
+      <div id="word-choices" class="word-choices"></div>
+    </main>
+  </section>
+
+  <!-- which class? asked on the first visit; the 🎒 button on home changes it -->
+  <div id="grade" aria-hidden="true">
+    <img class="grade-popo" src="assets/popo_wave.webp" alt="">
+    <h2 id="grade-q">Which class are you in?</h2>
+    <div class="grade-cards">
+      <button class="gcard" data-grade="prekg" style="--c:#FFB43D;--t:#C27D08;--i:1"><span class="gi">🐣</span><b>Pre-KG</b><small>age 3</small></button>
+      <button class="gcard" data-grade="lkg" style="--c:#5CCB7A;--t:#2E9E4F;--i:2"><span class="gi">🖍️</span><b>LKG</b><small>age 4</small></button>
+      <button class="gcard" data-grade="ukg" style="--c:#43A8F2;--t:#1F7CC8;--i:3"><span class="gi">✏️</span><b>UKG</b><small>age 5</small></button>
+      <button class="gcard" data-grade="first" style="--c:#A78BFA;--t:#7C5CD6;--i:4"><span class="gi">📚</span><b>1st Std</b><small>age 6</small></button>
+    </div>
+  </div>
 
   <!-- opening: a line draws itself, Popo pops up, the name rolls in, then both fly to their places -->
   <div id="opening" aria-hidden="true">

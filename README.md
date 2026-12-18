@@ -1,6 +1,6 @@
 # Popo – Learn & Play (PreKG web app)
 
-A very simple offline learning app with five activities, guided by Popo the owl's voice:
+A very simple offline learning app with six activities, guided by Popo the owl's voice:
 
 | Activity | What the child does |
 |---|---|
@@ -9,8 +9,24 @@ A very simple offline learning app with five activities, guided by Popo the owl'
 | **Draw Lines** | Trace 9 pre-writing paths: standing, sleeping, slanting, rainbow, waves, zig zag, circle, triangle, square |
 | **Join Dots** | Tap or drag dots 1→10 in order (numbers are spoken) to reveal a shape |
 | **Find Animals** | "Find the cow!": pick it from 3–4 animals, 5 rounds per game |
+| **Words** | A picture and a word with one letter missing ("_at" 🐱): pick the right letter from three |
 
-No accounts, ads or tracking. Stars, stickers and finished letters are kept only on the device.
+No accounts, ads or tracking. Stars, stickers, finished letters and the chosen class are kept only on the device.
+
+## Which class?
+
+On the first visit, after the opening, Popo asks "Which class are you in?" and the child or a parent taps one of
+four cards. The 🎒 button at the top of the home screen changes it at any time. The class sets which games show
+and in what order, and how hard they are:
+
+| Class | Games (in order) | Levels |
+|---|---|---|
+| **Pre-KG** (age 3) | Draw Lines, Join Dots, Find Animals, ABC | 5 line paths, 4 dot shapes, 3 animals to pick from |
+| **LKG** (age 4) | ABC, Draw Lines, Write ABC, Join Dots, Find Animals | all 9 paths, 6 dot shapes, 3–4 animals |
+| **UKG** (age 5) | Write ABC, Words, ABC, Join Dots, Find Animals, Draw Lines | Words: missing first letter |
+| **1st Std** (age 6) | Words, Write ABC, Join Dots, Find Animals, ABC, Draw Lines | Words: missing middle vowel |
+
+The classes and their games are in `GRADES` at the top of the class section of `app.js`.
 
 ## The home hub
 
@@ -19,7 +35,8 @@ Laid out like the big kids' video-and-games sites, in Popo's own style and art:
 - **▶ Play** and **📺 Watch**: two giant round buttons. Play opens the five games; Watch opens the video shelf.
 - **Surprise gift** between them: tap it, it bursts open, Popo and Bunny cheer and pick a game for you
   (never the same one twice in a row).
-- **Video shelf**: "Meet Popo" and "Bunny says hi", each with a NEW badge until it has been watched.
+- **Video shelf**: two story films, "The Rainy Picnic" and "Five Red Apples" (📖 Story), then "Meet Popo" and
+  "Bunny says hi". Each has a NEW badge until it has been watched.
   A video ends back on the shelf; nothing plays on by itself.
 - **Sticker book** (📒 at the top): one sticker for every three stars, 18 to collect, always in the same order
   (apple, ladybug, star, flower…). The "well done" screen shows each new one. Tap a sticker to hear its name.
@@ -63,6 +80,8 @@ Then open http://localhost:8123.
   18 stickers, made in Blender. Remake them in `D:\popo\art\popo`:
   `blender --background --factory-startup --python build_hub.py`, then `python post_hub.py`
 - `assets/bunny_hello.mp4`, `assets/bunny_poster.webp`: your Bunny video and its poster, for the Watch shelf
+- `assets/story_rain.mp4`, `story_apples.mp4` and their `.webp` posters: the two pop-up book stories (960×540).
+  Their sources are in `D:\popo\stories` (see `TREATMENT.md` there); remake one with `sh build.sh rain` or `sh build.sh apples`
 - `manifest.json`, `sw.js`: let the app be installed on a phone and work offline when served over https
 
 To remake the art (in `D:\popo\art\popo`):
@@ -81,6 +100,6 @@ python post_art.py
 
 ## Changing content
 
-The word lists sit at the top of each section in `app.js`: `LETTERS`, `LETTER_STROKES`, `TRACE_LEVELS`, `DOT_LEVELS`, `ANIMALS`.
+The word lists sit at the top of each section in `app.js`: `LETTERS`, `LETTER_STROKES`, `TRACE_LEVELS`, `DOT_LEVELS`, `ANIMALS`, `WORDS`, `GRADES`, `VIDEOS`.
 Voice uses the device's built-in text-to-speech (Indian English voice preferred when installed).
 After changing files, bump `VERSION` in `sw.js` so installed copies update.

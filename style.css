@@ -202,10 +202,63 @@ body[data-screen="home"] .rainbow, body[data-screen="watch"] .rainbow, body[data
   width: min(92vw, 860px, calc((100vh - 120px) * 1.9)); height: min(calc(100vh - 116px), 560px); margin: 0 auto 2vmin;
 }
 
+/* the menu follows the class: 4, 5 or 6 games */
+#play .menu[data-n="4"] { grid-template-columns: repeat(2, 1fr); width: min(70vw, 620px, calc((100vh - 120px) * 1.5)); }
+#play .menu[data-n="6"] { grid-template-columns: repeat(3, 1fr); }
+#play .menu[data-n="4"] .card, #play .menu[data-n="6"] .card { grid-column: auto; }
+.card-stash { display: none; }
+
+/* ---------- which class? */
+#grade {
+  position: fixed; inset: 0; z-index: 45; display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2.4vmin; padding: 3vmin; background: radial-gradient(circle at 50% 40%, #F4FBFF, #A9DCFF 80%);
+}
+#grade.show { display: flex; animation: fadein .3s ease-out; }
+.grade-popo { height: clamp(80px, 22vmin, 210px); filter: drop-shadow(0 8px 6px rgba(43, 53, 80, .18)); }
+#grade-q {
+  font-size: clamp(24px, 6vmin, 50px); font-weight: 900; color: #fff; text-align: center; line-height: 1.1;
+  text-shadow: 0 4px 0 var(--blue-d), 0 7px 0 rgba(31, 90, 150, .25);
+}
+.grade-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4vmin; width: min(94vw, 880px); }
+.gcard {
+  aspect-ratio: 1.3; border-radius: clamp(20px, 4.5vmin, 34px); background: #fff; border: 5px solid var(--c);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4vmin;
+  box-shadow: 0 8px 0 var(--t), 0 16px 26px rgba(43, 53, 80, .18); transition: transform .12s, box-shadow .12s;
+  animation: lift .7s var(--spring) backwards; animation-delay: calc(var(--i) * 90ms + 200ms);
+}
+.gcard:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--t), 0 6px 12px rgba(43, 53, 80, .14); }
+.gcard b { font-size: clamp(22px, 6vmin, 46px); font-weight: 900; color: var(--t); line-height: 1; }
+.gcard .gi { font-size: clamp(26px, 8vmin, 60px); line-height: 1; }
+.gcard small { font-size: clamp(13px, 2.8vmin, 20px); font-weight: 800; color: #8A93A8; }
+.gcard.on { background: var(--c); }
+.gcard.on b, .gcard.on small { color: #fff; }
+
+/* ---------- words: which letter is missing? */
+.words-stage { display: flex; align-items: center; justify-content: center; gap: 5vmin; padding: 1vmin 4vmin 4vmin; }
+.word-card {
+  background: #fff; border-radius: 32px; padding: 2vmin 4vmin 2.6vmin; display: flex; flex-direction: column; align-items: center;
+  box-shadow: 0 8px 0 rgba(43, 53, 80, .1), 0 16px 28px rgba(43, 53, 80, .12); animation: lift .6s var(--spring) backwards;
+}
+.word-pic { font-size: clamp(70px, 26vmin, 200px); line-height: 1.1; }
+.word-text { display: flex; gap: 1.2vmin; font-size: clamp(40px, 13vmin, 104px); font-weight: 900; line-height: 1; color: var(--ink); }
+.word-text i {
+  font-style: normal; min-width: .72em; text-align: center; border-bottom: 6px dashed #FF8FAB; color: #D9547A;
+}
+.word-text i.fill { border-bottom-color: transparent; animation: yay .6s ease; }
+.word-choices { display: grid; grid-template-columns: 1fr; gap: 2.4vmin; }
+.word-choices button {
+  width: clamp(56px, min(19vmin, calc((100vh - 180px) / 3.4)), 150px); aspect-ratio: 1; border-radius: 28%; background: #fff;
+  font-size: clamp(36px, 11vmin, 84px); font-weight: 900; color: var(--c); border: 5px solid var(--c);
+  box-shadow: 0 7px 0 rgba(43, 53, 80, .14); animation: lift .6s var(--spring) backwards;
+}
+.word-choices button:nth-child(1) { --c: #FF6B6B; } .word-choices button:nth-child(2) { --c: #43A8F2; } .word-choices button:nth-child(3) { --c: #5CCB7A; }
+.word-choices button.right { background: #DDF7E4; animation: yay .6s ease; }
+.word-choices button.wrong { animation: no .45s ease; }
+
 /* ---------- watch: the video shelf */
-.shelf { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4vmin; padding: 2vmin 4vmin 5vmin; }
+.shelf { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 3vmin; padding: 3vmin 3vmin 5vmin; }
 .vcard {
-  position: relative; width: clamp(220px, 40vw, 420px); padding: 10px 10px 12px; border-radius: 26px;
+  position: relative; width: clamp(160px, min(21vw, 46vh), 300px); padding: 8px 8px 10px; border-radius: 26px;
   background: #fff; border: 4px solid #fff; display: flex; flex-direction: column; gap: 8px; align-items: center;
   box-shadow: 0 8px 0 var(--c), 0 18px 28px rgba(43, 53, 80, .18); transition: transform .12s;
 }
@@ -224,7 +277,9 @@ body[data-screen="home"] .rainbow, body[data-screen="watch"] .rainbow, body[data
   box-shadow: 0 4px 0 rgba(43, 53, 80, .15); animation: breathe2 1.6s ease-in-out infinite;
 }
 @keyframes breathe2 { 50% { transform: rotate(-12deg) scale(1.1); } }
-.vcard .vt { font-size: clamp(18px, 4vmin, 28px); font-weight: 900; color: var(--t); }
+.vcard .vt { font-size: clamp(15px, 3.4vmin, 24px); font-weight: 900; color: var(--t); }
+.vcard .vimg { position: relative; width: 100%; display: block; }
+.vcard .tag { position: absolute; left: 8px; bottom: 8px; background: #FFC93C; color: #6B4A00; font-weight: 900; font-size: 13px; border-radius: 999px; padding: 2px 9px; border: 2px solid #fff; }
 
 /* ---------- sticker book */
 .book-grid {
@@ -256,12 +311,17 @@ body[data-screen="home"] .rainbow, body[data-screen="watch"] .rainbow, body[data
   .hub-btn:first-child { grid-area: play; }
   .hub-btn:last-child { grid-area: watch; }
   .gift { grid-area: gift; width: clamp(100px, 30vw, 170px); }
-  #play .menu { grid-template-columns: repeat(2, 1fr); width: min(94vw, 560px); height: auto; grid-auto-rows: clamp(118px, 19vh, 210px); }
+  #play .menu, #play .menu[data-n] { grid-template-columns: repeat(2, 1fr); width: min(94vw, 560px); height: auto; grid-auto-rows: clamp(118px, 19vh, 210px); }
   .card, .card:nth-child(4) { grid-column: auto; }
-  .card:nth-child(5) { grid-column: span 2; }
-  .card:nth-child(5) img { width: 50%; }
+  #play .menu[data-n="4"] .card:nth-child(5) { grid-column: auto; }
+  .grade-cards { grid-template-columns: repeat(2, 1fr); width: min(90vw, 440px); }
+  .words-stage { flex-direction: column; justify-content: flex-start; padding-top: 3vh; }
+  .word-choices { grid-template-columns: repeat(3, 1fr); }
+  .menu[data-n="5"] .card:nth-child(5) { grid-column: span 2; }
+  .menu[data-n="5"] .card:nth-child(5) img { width: 50%; }
   .shelf { flex-direction: column; justify-content: flex-start; padding-top: 3vh; }
-  .vcard { width: min(86vw, 440px); }
+  .shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; width: min(94vw, 560px); margin: 0 auto; }
+  .vcard { width: 100%; }
   .book-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(94vw, 520px); align-content: start; padding-top: 1vh; }
 }
 
