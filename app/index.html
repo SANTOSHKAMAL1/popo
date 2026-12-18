@@ -21,22 +21,38 @@
     <img class="cloud c1" src="assets/art_cloud.webp" alt="">
     <img class="cloud c2" src="assets/art_cloud.webp" alt="">
     <img class="cloud c3" src="assets/art_cloud.webp" alt="">
+    <img class="rainbow" src="assets/rainbow.webp" alt="">
     <img class="hills" src="assets/art_hills.webp" alt="">
   </div>
 
-  <!-- HOME -->
+  <!-- HOME: the hub. Play and Watch with a surprise gift between them, Popo and Bunny, balloons to pop -->
   <section id="home" class="screen">
-    <div class="hero">
+    <div class="balloons" aria-hidden="true"></div>
+    <header class="home-top">
       <h1 id="home-title">Popo</h1>
-      <div class="pals">
-        <img id="home-bunny" class="bunny-big" src="assets/bunny_idle.webp" alt="Bunny, Popo's friend">
-        <img id="home-popo" class="popo-big" src="assets/popo_idle.webp" alt="Popo the owl">
-      </div>
       <div class="hero-row lift" style="--i:2">
-        <button id="home-film" class="film-pill" aria-label="Watch Meet Popo">🎬</button>
+        <button id="home-book" class="book-pill" aria-label="My sticker book">📒 <span class="sticker-count">0</span></button>
         <div class="star-pill">⭐ <span class="star-count">0</span></div>
       </div>
+    </header>
+    <div class="pals">
+      <img id="home-bunny" class="bunny-big" src="assets/bunny_idle.webp" alt="Bunny, Popo's friend">
+      <img id="home-popo" class="popo-big" src="assets/popo_idle.webp" alt="Popo the owl">
     </div>
+    <nav class="hub">
+      <button class="hub-btn lift" data-go="play" style="--i:1;--c:#5CCB7A;--ring:#2E9E4F" aria-label="Play games"><img src="assets/hub_play.webp" alt=""><span>Play</span></button>
+      <button id="gift" class="gift lift" style="--i:2" aria-label="Surprise!"><img src="assets/hub_gift.webp" alt=""></button>
+      <button class="hub-btn lift" data-go="watch" style="--i:3;--c:#FF6B6B;--ring:#D94848" aria-label="Watch videos"><img src="assets/hub_watch.webp" alt=""><span>Watch</span></button>
+    </nav>
+  </section>
+
+  <!-- PLAY: the five games -->
+  <section id="play" class="screen">
+    <header class="topbar">
+      <button class="btn-round home-btn" aria-label="Home">🏠</button>
+      <h2 id="play-title">Play</h2>
+      <img class="popo-mini" src="assets/popo_idle.webp" alt="">
+    </header>
     <nav class="menu">
       <button class="card lift" data-go="abc" style="--i:1;--c:#FF6B6B;--t:#D94848;--bg:#FFE3DF"><img src="assets/art_icon_abc.webp" alt=""><span>ABC</span></button>
       <button class="card lift" data-go="letters" style="--i:2;--c:#A78BFA;--t:#7C5CD6;--bg:#EEE7FF"><img src="assets/art_icon_letters.webp" alt=""><span>Write ABC</span></button>
@@ -44,6 +60,26 @@
       <button class="card lift" data-go="dots" style="--i:4;--c:#FFB43D;--t:#D48A12;--bg:#FFF0D4"><img src="assets/art_icon_dots.webp" alt=""><span>Join Dots</span></button>
       <button class="card lift" data-go="animals" style="--i:5;--c:#43A8F2;--t:#1F7CC8;--bg:#DDF0FF"><img src="assets/art_icon_animals.webp" alt=""><span>Find Animals</span></button>
     </nav>
+  </section>
+
+  <!-- WATCH: the video shelf -->
+  <section id="watch" class="screen">
+    <header class="topbar">
+      <button class="btn-round home-btn" aria-label="Home">🏠</button>
+      <h2 id="watch-title">Watch</h2>
+      <img class="popo-mini" src="assets/popo_idle.webp" alt="">
+    </header>
+    <div id="shelf" class="shelf"></div>
+  </section>
+
+  <!-- STICKER BOOK: a sticker for every three stars -->
+  <section id="book" class="screen">
+    <header class="topbar">
+      <button class="btn-round home-btn" aria-label="Home">🏠</button>
+      <h2 id="book-title">My Stickers</h2>
+      <div class="star-pill book-progress">📒 <span class="sticker-count">0</span>/<span class="sticker-total">18</span></div>
+    </header>
+    <div id="book-grid" class="book-grid"></div>
   </section>
 
   <!-- ABC -->
@@ -139,8 +175,8 @@
   <!-- the "Meet Popo" film (made in Blender): offered on the first visit, and from the 🎬 button -->
   <div id="film" aria-hidden="true">
     <video id="film-video" playsinline preload="none" poster="assets/film_poster.webp"></video>
-    <button id="film-play" aria-label="Play Meet Popo"><span>▶</span></button>
-    <button id="film-skip" class="btn-round" aria-label="Skip the film">✕</button>
+    <button id="film-play" aria-label="Play the video"><span>▶</span></button>
+    <button id="film-skip" class="btn-round" aria-label="Close the video">✕</button>
   </div>
 
   <!-- CELEBRATION -->
@@ -151,6 +187,8 @@
       <img class="popo-cel" src="assets/popo_cheer.webp" alt="">
     </div>
     <div id="cel-msg">Great job!</div>
+    <div id="cel-sticker" class="cel-sticker"><img src="assets/st_apple.webp" alt=""><span>New sticker!</span></div>
+    <div id="cel-note" class="cel-note"></div>
     <div class="cel-row">
       <button class="btn-round big" id="cel-home" aria-label="Home">🏠</button>
       <button class="btn-round big go" id="cel-next" aria-label="Next">▶</button>

@@ -134,7 +134,10 @@ const Stars = {
     try { localStorage.setItem('popo.stars', next); } catch (e) { /* storage blocked: keep in memory */ }
     this.show();
   },
-  show() { $$('.star-count').forEach(e => { e.textContent = this.n; }); },
+  show() {
+    $$('.star-count').forEach(e => { e.textContent = this.n; });
+    $$('.sticker-count').forEach(e => { e.textContent = Math.min(18, Math.floor(this.n / 3)); });
+  },
 };
 
 /* ------------------------------------------------------------------ navigation */
@@ -152,10 +155,15 @@ function route() {
   $$('.screen').forEach(s => s.classList.remove('active'));
   void document.body.offsetWidth;   // so the screen's lift-in animations play again
   $('#' + target).classList.add('active');
+  document.body.dataset.screen = target;
   Screens[target].enter();
 }
 window.addEventListener('hashchange', route);
-$$('.home-btn').forEach(b => b.addEventListener('click', () => { Sfx.pop(); go('home'); }));
+// the hub screens go back home; a game goes back to the game list
+$$('.home-btn').forEach(b => b.addEventListener('click', () => {
+  Sfx.pop();
+  go(b.closest('#play, #watch, #book') ? 'home' : 'play');
+}));
 
 /* ------------------------------------------------------------------ celebration */
 const PRAISE = ['Great job!', 'Well done!', 'Super!', 'You did it!', 'Wow, amazing!'];
@@ -174,17 +182,50 @@ function celebrate(onNext, extra = '') {
   }
   $('#celebrate').classList.add('show');
   Sfx.win();
-  setTimeout(() => Voice.say(`${msg} ${extra} You got a star!`), 350);
   Stars.add();
+  // a new sticker for every three stars, and after 20 minutes a gentle nudge to rest
+  let more = '';
+  const got = Stickers.have, card = $('#cel-sticker');
+  card.classList.remove('show');
+  if (got > Stickers.shown) {
+    const [id, name] = STICKERS[got - 1];
+    $('img', card).src = `assets/st_${id}.webp`;
+    card.classList.add('show');
+    Stickers.shown = got;
+    more = ` And a new sticker: ${name}!`;
+  }
+  const note = $('#cel-note');
+  note.classList.remove('show');
+  if (!Stickers.rested && Date.now() - SESSION_START > 20 * 60 * 1000) {
+    Stickers.rested = true;
+    note.textContent = 'Time for a little break! 😴';
+    note.classList.add('show');
+    more += ' You played so well. Time for a little break!';
+  }
+  setTimeout(() => Voice.say(`${msg} ${extra} You got a star!${more}`), 350);
   $('#cel-next').onclick = () => { Sfx.pop(); hideCelebrate(); if (onNext) onNext(); };
 }
 function hideCelebrate() { $('#celebrate').classList.remove('show'); }
-$('#cel-home').addEventListener('click', () => { Sfx.pop(); go('home'); });
+$('#cel-home').addEventListener('click', () => { Sfx.pop(); go('play'); });
 
 function progressDots(el, count, current) {
   el.innerHTML = Array.from({ length: count }, (_, i) =>
     `<i class="${i === current ? 'on' : i < current ? 'done' : ''}"></i>`).join('');
 }
+
+/* ------------------------------------------------------------------ stickers
+   One sticker for every three stars, in a fixed order (no random prizes). 18 to collect. */
+const SESSION_START = Date.now();
+const STICKERS = [['apple', 'Apple'], ['bug', 'Ladybug'], ['star', 'Star'], ['flower', 'Flower'], ['heart', 'Heart'],
+  ['sun', 'Sun'], ['cloud', 'Cloud'], ['tree', 'Tree'], ['house', 'House'], ['icecream', 'Ice cream'], ['cupcake', 'Cupcake'],
+  ['fish', 'Fish'], ['moon', 'Moon'], ['rocket', 'Rocket'], ['car', 'Car'], ['umbrella', 'Umbrella'], ['crown', 'Crown'], ['rainbow', 'Rainbow']];
+const Stickers = {
+  get have() { return Math.min(STICKERS.length, Math.floor(Stars.n / 3)); },
+  get shown() { try { return +(localStorage.getItem('popo.stickers') || 0); } catch (e) { return this.mem || 0; } },
+  set shown(n) { this.mem = n; try { localStorage.setItem('popo.stickers', n); } catch (e) { /* keep in memory */ } },
+};
+// a child who already has stars when this arrives doesn't get a pile of "new sticker" moments at once
+if (Stickers.shown < Stickers.have && !localStorage.getItem('popo.stickers')) Stickers.shown = Stickers.have;
 
 /* ================================================================== HOME */
 Screens.home = {
@@ -274,10 +315,11 @@ const Film = {
   key: 'popo.film',
   seen() { try { return localStorage.getItem(this.key) === '1'; } catch (e) { return !!this.mem; } },
   mark() { try { localStorage.setItem(this.key, '1'); } catch (e) { this.mem = true; } },
-  open(play, after) {
+  open(play, after, video = VIDEOS[0]) {
     const box = $('#film'), v = $('#film-video');
     this.after = after;
-    if (!v.getAttribute('src')) v.src = 'assets/meet_popo.mp4';
+    this.video = video;
+    if (v.getAttribute('src') !== video.src) { v.src = video.src; v.poster = video.poster; }
     box.classList.remove('playing');
     box.classList.add('show');
     box.setAttribute('aria-hidden', 'false');
@@ -296,6 +338,7 @@ const Film = {
     if (!box.classList.contains('show')) return;
     v.pause();
     this.mark();
+    if (this.video && v.currentTime > 1) Watched.add(this.video.id);
     box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).onfinish = () => {
       box.classList.remove('show', 'playing');
       box.setAttribute('aria-hidden', 'true');
@@ -309,7 +352,151 @@ $('#film-play').addEventListener('click', () => { Sfx.pop(); Film.play(); });
 $('#film-skip').addEventListener('click', () => Film.close());
 $('#film-video').addEventListener('ended', () => Film.close());
 $('#film-video').addEventListener('error', () => Film.close());   // offline: no film, carry on
-$('#home-film').addEventListener('click', () => { Sfx.pop(); Film.open(true); });
+
+/* ------------------------------------------------------------------ the hub: surprise gift and balloons */
+const GAMES = [['abc', 'the A B C', '#FF6B6B'], ['letters', 'writing letters', '#A78BFA'], ['trace', 'drawing lines', '#5CCB7A'],
+  ['dots', 'join the dots', '#FFB43D'], ['animals', 'find the animals', '#43A8F2']];
+let lastSurprise = '';
+$('#gift').addEventListener('click', () => {
+  const g = $('#gift');
+  if (g.classList.contains('open')) return;
+  g.classList.add('open');
+  Sfx.win();
+  const r = g.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement('span');
+    s.className = 'burst';
+    s.textContent = rand(['⭐', '🎉', '✨', '🎈', '🌟']);
+    const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 140;
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+    s.style.setProperty('--dy', Math.sin(a) * d - 40 + 'px');
+    document.body.appendChild(s);
+    setTimeout(() => s.parentNode && s.parentNode.removeChild(s), 1100);
+  }
+  const pick = rand(GAMES.filter(gm => gm[0] !== lastSurprise));
+  lastSurprise = pick[0];
+  popo('cheer', 1600, $('#home-popo'));
+  bunny('cheer', 1600);
+  Voice.say(`Surprise! Let's play ${pick[1]}!`);
+  setTimeout(() => {
+    flood(pick[2], x, y, () => { g.classList.remove('open'); go(pick[0]); });
+  }, 1700);
+});
+
+const Balloons = {
+  colors: ['red', 'yellow', 'blue', 'purple'],
+  start() {
+    const box = $('.balloons');
+    if (!box || still()) return;
+    for (let i = 0; i < 6; i++) {
+      const b = document.createElement('img');
+      b.className = 'balloon';
+      b.alt = '';
+      b.src = `assets/balloon_${this.colors[i % 4]}.webp`;
+      b.style.left = (4 + i * 16 + Math.random() * 6) + '%';
+      const dur = 16 + Math.random() * 10;
+      b.style.animationDuration = dur + 's';
+      b.style.animationDelay = -Math.random() * dur + 's';
+      b.addEventListener('pointerdown', () => {
+        if (b.classList.contains('popped')) return;
+        Sfx.pop();
+        b.classList.add('popped');
+        const r = b.getBoundingClientRect();
+        for (let k = 0; k < 6; k++) {
+          const s = document.createElement('span');
+          s.className = 'burst';
+          s.textContent = '✨';
+          s.style.left = r.left + r.width / 2 + 'px'; s.style.top = r.top + r.height / 3 + 'px';
+          const a = k / 6 * Math.PI * 2;
+          s.style.setProperty('--dx', Math.cos(a) * 50 + 'px');
+          s.style.setProperty('--dy', Math.sin(a) * 50 + 'px');
+          document.body.appendChild(s);
+          setTimeout(() => s.parentNode && s.parentNode.removeChild(s), 1100);
+        }
+      });
+      // a popped balloon comes back on its next trip up
+      b.addEventListener('animationiteration', () => b.classList.remove('popped'));
+      box.appendChild(b);
+    }
+  },
+};
+Balloons.start();
+$('#home-book').addEventListener('click', () => {
+  Sfx.pop();
+  const r = $('#home-book').getBoundingClientRect();
+  flood('#A78BFA', r.left + r.width / 2, r.top + r.height / 2, () => go('book'));
+});
+
+/* ================================================================== PLAY, WATCH, STICKER BOOK */
+Screens.play = {
+  enter() { roll($('#play-title'), 'Play'); Stars.show(); },
+};
+
+const VIDEOS = [
+  { id: 'meet_popo', title: 'Meet Popo', src: 'assets/meet_popo.mp4', poster: 'assets/film_poster.webp', dur: '0:24', c: '#43A8F2', t: '#1F7CC8' },
+  { id: 'bunny_hello', title: 'Bunny says hi', src: 'assets/bunny_hello.mp4', poster: 'assets/bunny_poster.webp', dur: '0:07', c: '#A78BFA', t: '#7C5CD6' },
+];
+const Watched = {
+  get list() { try { return JSON.parse(localStorage.getItem('popo.watched') || '[]'); } catch (e) { return this.mem || []; } },
+  add(id) {
+    const l = this.list;
+    if (!l.includes(id)) l.push(id);
+    this.mem = l;
+    try { localStorage.setItem('popo.watched', JSON.stringify(l)); } catch (e) { /* keep in memory */ }
+  },
+};
+Screens.watch = {
+  enter() {
+    roll($('#watch-title'), 'Watch');
+    const seen = Watched.list;
+    const shelf = $('#shelf');
+    shelf.innerHTML = '';
+    VIDEOS.forEach((v, i) => {
+      const b = document.createElement('button');
+      b.className = 'vcard lift';
+      b.style.cssText = `--i:${i + 1};--c:${v.c};--t:${v.t}`;
+      b.setAttribute('aria-label', 'Watch ' + v.title);
+      b.innerHTML = `<img src="${v.poster}" alt=""><span class="vplay">▶</span><span class="dur">${v.dur}</span>` +
+        (seen.includes(v.id) ? '' : '<span class="new">NEW</span>') + `<span class="vt">${v.title}</span>`;
+      b.addEventListener('click', () => {
+        Sfx.pop();
+        Film.open(true, () => Screens.watch.enter(), v);
+      });
+      shelf.appendChild(b);
+    });
+  },
+};
+
+Screens.book = {
+  enter() {
+    roll($('#book-title'), 'My Stickers');
+    Stars.show();
+    $('.sticker-total').textContent = STICKERS.length;
+    const have = Stickers.have, grid = $('#book-grid');
+    grid.innerHTML = '';
+    STICKERS.forEach(([id, name], i) => {
+      const got = i < have;
+      const s = document.createElement(got ? 'button' : 'div');
+      s.className = 'slot lift' + (got ? ' got' : '');
+      s.style.setProperty('--i', Math.min(i, 12) * 0.5);
+      s.innerHTML = got ? `<img src="assets/st_${id}.webp" alt="${name}">` : `<img class="ghost" src="assets/st_${id}.webp" alt="">`;
+      if (i === have) {
+        const n = Stars.n % 3;
+        s.innerHTML += `<i class="next">${'⭐'.repeat(n)}${'☆'.repeat(3 - n)}</i>`;
+      }
+      if (got) s.addEventListener('click', () => {
+        Sfx.pop();
+        s.classList.remove('boing'); void s.offsetWidth; s.classList.add('boing');
+        Voice.say(name + '!');
+      });
+      grid.appendChild(s);
+    });
+    setTimeout(() => Voice.say(have === 0 ? 'Get three stars to win your first sticker!'
+      : have >= STICKERS.length ? 'You filled your whole sticker book! Wow!'
+        : `You have ${have} stickers! Three more stars for the next one.`), 400);
+  },
+};
 
 /* ================================================================== ABC */
 const LETTERS = [
