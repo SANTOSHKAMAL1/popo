@@ -257,12 +257,27 @@ def st_rainbow():
         ball("#FFFFFF", (s * 1.2, -0.2, -0.35), 0.38, (1.3, 0.8, 0.8))
 
 
+def icon_words():
+    # an open picture book: a cat on the left page, the word on the right
+    box("#5CCB7A", (0, 0.12, -0.08), (3.5, 0.16, 2.3), bevel=0.12)
+    for sx in (-1, 1):
+        box("#FFFDF5", (sx * 0.83, 0, 0), (1.6, 0.14, 2.05), bevel=0.06, rot=(0, sx * -4, 0))
+    ball("#FFB43D", (-0.85, -0.12, -0.05), 0.5, (1, 0.5, 0.95))
+    for sx in (-1, 1):
+        flat_shape("#FFB43D", [(-0.18, 0), (0.18, 0), (0, 0.3)], extrude=0.08, bevel=0.05, loc=(-0.85 + sx * 0.3, -0.12, 0.3))
+    face(-0.32, z=-0.02, s=0.6, x=-0.85)
+    for i, (ch, col) in enumerate([("c", "#FF6B6B"), ("a", "#43A8F2"), ("t", "#A78BFA")]):
+        text(ch, col, (0.38 + i * 0.42, -0.14, -0.2), size=0.75)
+    ball("#FFC93D", (1.45, -0.3, 0.95), 0.2)
+
+
 STICKERS = ["st_apple", "st_bug", "st_star", "st_flower", "st_heart", "st_sun", "st_cloud", "st_tree", "st_house",
             "st_icecream", "st_cupcake", "st_fish", "st_moon", "st_rocket", "st_car", "st_umbrella", "st_crown", "st_rainbow"]
 ITEMS = {"hub_play": (0.15, -1, 0.25), "hub_watch": (0.25, -1, 0.15), "hub_gift": (0.45, -1, 0.35),
          "balloon_red": (0, -1, 0.1), "balloon_yellow": (0, -1, 0.1), "balloon_blue": (0, -1, 0.1), "balloon_purple": (0, -1, 0.1),
          "rainbow": (0, -1, 0.05)}
 ITEMS.update({s: (0.2, -1, 0.15) for s in STICKERS})
+ITEMS["icon_words"] = (0.25, -1, 0.35)
 for s in ("st_car", "st_house"):
     ITEMS[s] = (0.35, -1, 0.25)
 

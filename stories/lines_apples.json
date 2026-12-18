@@ -1,0 +1,100 @@
+[
+ {
+  "id": "a1",
+  "text": "Popo and Bunny found an apple tree.",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "a2",
+  "text": "Let's count them together.",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "n1",
+  "text": "One apple!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "n2",
+  "text": "Two apples!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "n3",
+  "text": "Three apples!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "n4",
+  "text": "Four apples!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "n5",
+  "text": "Five apples!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "a4",
+  "text": "Five red apples, in the basket.",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "a5",
+  "text": "Tweet, tweet! Three little birds are hungry.",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "g1",
+  "text": "Here's one for you.",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "g2",
+  "text": "Here's one for you.",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "g3",
+  "text": "And one for you!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "a7",
+  "text": "Popo gets one, and Bunny gets one.",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "a8",
+  "text": "Five apples. Five happy friends!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ }
+]

@@ -1,0 +1,65 @@
+[
+ {
+  "id": "r1",
+  "text": "Bunny packed a picnic. Carrots, and a little cake!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "r2",
+  "text": "Then Popo came flying in. Hello, Bunny!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "r3",
+  "text": "But look. The sky is turning grey.",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "r4",
+  "text": "Pitter, patter! Here comes the rain.",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "r5",
+  "text": "Oh no! The cake is getting wet!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "r6",
+  "text": "Popo found a big green leaf. Come under, Bunny!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "r7",
+  "text": "Two friends, one leaf, and half a cake each.",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "r8",
+  "text": "Soon, the rain stopped. Now, look up!",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ },
+ {
+  "id": "r9",
+  "text": "A rainbow! When friends share, every day is sunny.",
+  "voice": "bf_emma",
+  "speed": 0.86,
+  "lang": "en-gb"
+ }
+]

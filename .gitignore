@@ -13,3 +13,9 @@ art/bunny/pair.png
 # local tool settings
 .claude/
 __pycache__/
+
+# story films: renders and checks (sh stories/build.sh <id> makes them again)
+stories/out/
+stories/stills/
+stories/sheet.jpg
+stories/one.jpg

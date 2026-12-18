@@ -1,9 +1,9 @@
 // Offline support: cache the whole app on first visit. Bump VERSION after changing files.
-const VERSION = 'popo-v6';
+const VERSION = 'popo-v8';
 const FILES = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.json',
-  'assets/icon-192.png', 'assets/icon-512.png', 'assets/film_poster.webp', 'assets/bunny_poster.webp',
-  'assets/hub_play.webp', 'assets/hub_watch.webp', 'assets/hub_gift.webp', 'assets/rainbow.webp',
+  'assets/icon-192.png', 'assets/icon-512.png', 'assets/film_poster.webp', 'assets/bunny_poster.webp', 'assets/story_rain.webp', 'assets/story_apples.webp',
+  'assets/hub_play.webp', 'assets/art_icon_words.webp', 'assets/hub_watch.webp', 'assets/hub_gift.webp', 'assets/rainbow.webp',
   ...['red', 'yellow', 'blue', 'purple'].map(c => `assets/balloon_${c}.webp`),
   ...['apple', 'bug', 'star', 'flower', 'heart', 'sun', 'cloud', 'tree', 'house', 'icecream', 'cupcake', 'fish', 'moon',
     'rocket', 'car', 'umbrella', 'crown', 'rainbow'].map(s => `assets/st_${s}.webp`),
