@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Popo – Learn &amp; Play</title>
+<meta name="claude:search" content="A simple learning app for preschool children with Popo, a friendly blue owl. Kids tap through the ABC with pictures, trace standing, sleeping, curved and zig-zag lines, write capital letters A to Z stroke by stroke, join numbered dots to make shapes, and find animals by name, with spoken instructions and star rewards. Similar to toddler alphabet, tracing and connect-the-dots games.">
+
+<meta name="theme-color" content="#43A8F2">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- the world behind every screen: sky, sun, drifting clouds and hills (made in Blender) -->
+  <div id="world" aria-hidden="true">
+    <div class="sun"></div>
+    <img class="cloud c1" src="assets/art_cloud.webp" alt="">
+    <img class="cloud c2" src="assets/art_cloud.webp" alt="">
+    <img class="cloud c3" src="assets/art_cloud.webp" alt="">
+    <img class="hills" src="assets/art_hills.webp" alt="">
+  </div>
+
+  <!-- HOME -->
+  <section id="home" class="screen">
+    <div class="hero">
+      <h1 id="home-title">Popo</h1>
+      <div class="pals">
+        <img id="home-bunny" class="bunny-big" src="assets/bunny_idle.webp" alt="Bunny, Popo's friend">
+        <img id="home-popo" class="popo-big" src="assets/popo_idle.webp" alt="Popo the owl">
+      </div>
+      <div class="hero-row lift" style="--i:2">
+        <button id="home-film" class="film-pill" aria-label="Watch Meet Popo">🎬</button>
+        <div class="star-pill">⭐ <span class="star-count">0</span></div>
+      </div>
+    </div>
+    <nav class="menu">
+      <button class="card lift" data-go="abc" style="--i:1;--c:#FF6B6B;--t:#D94848;--bg:#FFE3DF"><img src="assets/art_icon_abc.webp" alt=""><span>ABC</span></button>
+      <button class="card lift" data-go="letters" style="--i:2;--c:#A78BFA;--t:#7C5CD6;--bg:#EEE7FF"><img src="assets/art_icon_letters.webp" alt=""><span>Write ABC</span></button>
+      <button class="card lift" data-go="trace" style="--i:3;--c:#5CCB7A;--t:#2E9E4F;--bg:#DFF6E6"><img src="assets/art_icon_trace.webp" alt=""><span>Draw Lines</span></button>
+      <button class="card lift" data-go="dots" style="--i:4;--c:#FFB43D;--t:#D48A12;--bg:#FFF0D4"><img src="assets/art_icon_dots.webp" alt=""><span>Join Dots</span></button>
+      <button class="card lift" data-go="animals" style="--i:5;--c:#43A8F2;--t:#1F7CC8;--bg:#DDF0FF"><img src="assets/art_icon_animals.webp" alt=""><span>Find Animals</span></button>
+    </nav>
+  </section>
+
+  <!-- ABC -->
+  <section id="abc" class="screen">
+    <header class="topbar">
+      <button class="btn-round home-btn" aria-label="Home">🏠</button>
+      <h2>ABC</h2>
+      <img class="popo-mini" src="assets/popo_idle.webp" alt="">
+    </header>
+    <main id="abc-stage" class="stage"></main>
+  </section>
+
+  <!-- DRAW LINES -->
+  <section id="trace" class="screen floaty">
+    <header class="topbar">
+      <button class="btn-round home-btn" aria-label="Home">🏠</button>
+      <h2 id="trace-title">Draw Lines</h2>
+      <img class="popo-mini" src="assets/popo_idle.webp" alt="">
+    </header>
+    <main id="trace-stage" class="stage paper draw">
+      <canvas id="trace-guide"></canvas>
+      <canvas id="trace-ink"></canvas>
+      <canvas id="trace-mark" class="mark"></canvas>
+      <div id="trace-hand" class="hand">👆</div>
+    </main>
+    <footer class="bottombar">
+      <button class="btn-round" id="trace-prev" aria-label="Previous">◀</button>
+      <div id="trace-progress" class="progress"></div>
+      <button class="btn-round" id="trace-reset" aria-label="Try again">🔄</button>
+      <button class="btn-round" id="trace-next" aria-label="Next">▶</button>
+    </footer>
+  </section>
+
+  <!-- WRITE LETTERS A–Z -->
+  <section id="letters" class="screen">
+    <header class="topbar">
+      <button class="btn-round home-btn" aria-label="Home">🏠</button>
+      <h2 id="letters-title">Write ABC</h2>
+      <img class="popo-mini" src="assets/popo_idle.webp" alt="">
+    </header>
+    <main id="letters-stage" class="stage paper draw">
+      <canvas id="letters-guide"></canvas>
+      <canvas id="letters-ink"></canvas>
+      <canvas id="letters-mark" class="mark"></canvas>
+      <div id="letters-hand" class="hand">👆</div>
+      <div id="letters-grid" class="abc-grid"></div>
+    </main>
+    <footer class="bottombar">
+      <button class="btn-round" id="letters-prev" aria-label="Previous letter">◀</button>
+      <button class="btn-round" id="letters-all" aria-label="All letters">🔤</button>
+      <button class="btn-round" id="letters-reset" aria-label="Try again">🔄</button>
+      <button class="btn-round" id="letters-next" aria-label="Next letter">▶</button>
+    </footer>
+  </section>
+
+  <!-- JOIN THE DOTS -->
+  <section id="dots" class="screen floaty">
+    <header class="topbar">
+      <button class="btn-round home-btn" aria-label="Home">🏠</button>
+      <h2>Join the Dots</h2>
+      <img class="popo-mini" src="assets/popo_idle.webp" alt="">
+    </header>
+    <main id="dots-stage" class="stage paper">
+      <svg id="dots-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"></svg>
+    </main>
+    <footer class="bottombar">
+      <button class="btn-round" id="dots-prev" aria-label="Previous">◀</button>
+      <div id="dots-progress" class="progress"></div>
+      <button class="btn-round" id="dots-reset" aria-label="Try again">🔄</button>
+      <button class="btn-round" id="dots-next" aria-label="Next">▶</button>
+    </footer>
+  </section>
+
+  <!-- FIND THE ANIMAL -->
+  <section id="animals" class="screen">
+    <header class="topbar">
+      <button class="btn-round home-btn" aria-label="Home">🏠</button>
+      <h2 id="animal-q">Find the animal</h2>
+      <button class="btn-round" id="animal-say" aria-label="Say again">🔊</button>
+      <img class="popo-mini" src="assets/popo_idle.webp" alt="">
+    </header>
+    <div id="animal-progress" class="progress stars"></div>
+    <main id="animal-stage" class="stage"></main>
+  </section>
+
+  <!-- opening: a line draws itself, Popo pops up, the name rolls in, then both fly to their places -->
+  <div id="opening" aria-hidden="true">
+    <svg class="op-line" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M6 10 H394" pathLength="1"/></svg>
+    <img class="op-popo" src="assets/popo_wave.webp" alt="">
+    <div class="op-title">Popo</div>
+  </div>
+
+  <!-- the "Meet Popo" film (made in Blender): offered on the first visit, and from the 🎬 button -->
+  <div id="film" aria-hidden="true">
+    <video id="film-video" playsinline preload="none" poster="assets/film_poster.webp"></video>
+    <button id="film-play" aria-label="Play Meet Popo"><span>▶</span></button>
+    <button id="film-skip" class="btn-round" aria-label="Skip the film">✕</button>
+  </div>
+
+  <!-- CELEBRATION -->
+  <div id="celebrate">
+    <div id="confetti"></div>
+    <div class="cel-pals">
+      <img class="bunny-cel" src="assets/bunny_dance.webp" alt="">
+      <img class="popo-cel" src="assets/popo_cheer.webp" alt="">
+    </div>
+    <div id="cel-msg">Great job!</div>
+    <div class="cel-row">
+      <button class="btn-round big" id="cel-home" aria-label="Home">🏠</button>
+      <button class="btn-round big go" id="cel-next" aria-label="Next">▶</button>
+    </div>
+  </div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
