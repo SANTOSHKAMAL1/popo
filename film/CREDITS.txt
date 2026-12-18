@@ -1,0 +1,7 @@
+Meet Popo
+
+Popo, the toys, the land and the animation: made for this project in Blender (build_film.py, ../art/popo/)
+Voice: Kokoro TTS v1.0 (Apache-2.0, hexgrad/Kokoro-82M), voice af_heart, raised 3 semitones
+Title and pill lettering: Arial Rounded MT Bold, a Windows system font (Microsoft / Monotype); check its licence before commercial use
+Sound effects: procedural (Lemo-Opuscar core/audio/sfx.py)
+Samples (CC0): Versilian Community Sample Library (Versilian Studios)

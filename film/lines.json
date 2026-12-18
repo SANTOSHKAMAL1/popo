@@ -1,0 +1,9 @@
+[
+ {"id":"l1","text":"Hi! I'm Popo!","voice":"af_heart","speed":0.86},
+ {"id":"l2","text":"Let's learn our A, B, C,","voice":"af_heart","speed":0.86,"asr":"Let's learn our ABC"},
+ {"id":"l3","text":"write letters,","voice":"af_heart","speed":0.86},
+ {"id":"l4","text":"draw lines,","voice":"af_heart","speed":0.86},
+ {"id":"l5","text":"join the dots,","voice":"af_heart","speed":0.86},
+ {"id":"l6","text":"and find animals!","voice":"af_heart","speed":0.86},
+ {"id":"l7","text":"Come and play with me!","voice":"af_heart","speed":0.86}
+]

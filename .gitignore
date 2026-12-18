@@ -1,0 +1,15 @@
+# rebuildable renders (scripts in art/ and film/ make them again)
+film/frames/
+film/stills/
+film/voice_raw/
+film/render.log
+art/*/renders/
+art/bunny/test_sheet.png
+art/bunny/pair.png
+
+# Blender backups
+*.blend1
+
+# local tool settings
+.claude/
+__pycache__/

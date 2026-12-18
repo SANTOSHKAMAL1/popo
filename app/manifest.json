@@ -1,0 +1,15 @@
+{
+  "name": "Popo – Learn & Play",
+  "short_name": "Popo",
+  "description": "ABC, drawing lines, join the dots and find the animals – for little learners.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#FFF6E8",
+  "theme_color": "#43A8F2",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
