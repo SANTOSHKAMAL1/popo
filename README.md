@@ -10,7 +10,23 @@ A very simple offline learning app with five activities, guided by Popo the owl'
 | **Join Dots** | Tap or drag dots 1→10 in order (numbers are spoken) to reveal a shape |
 | **Find Animals** | "Find the cow!": pick it from 3–4 animals, 5 rounds per game |
 
-No accounts, ads or tracking. Stars and finished letters are kept only on the device.
+No accounts, ads or tracking. Stars, stickers and finished letters are kept only on the device.
+
+## The home hub
+
+Laid out like the big kids' video-and-games sites, in Popo's own style and art:
+
+- **▶ Play** and **📺 Watch**: two giant round buttons. Play opens the five games; Watch opens the video shelf.
+- **Surprise gift** between them: tap it, it bursts open, Popo and Bunny cheer and pick a game for you
+  (never the same one twice in a row).
+- **Video shelf**: "Meet Popo" and "Bunny says hi", each with a NEW badge until it has been watched.
+  A video ends back on the shelf; nothing plays on by itself.
+- **Sticker book** (📒 at the top): one sticker for every three stars, 18 to collect, always in the same order
+  (apple, ladybug, star, flower…). The "well done" screen shows each new one. Tap a sticker to hear its name.
+- **Balloons** float up behind the buttons and pop with a sparkle when tapped. A rainbow sits behind the hills.
+
+Kept healthy for 3–6 year olds on purpose: no autoplay chains, no random prize boxes, no streaks or timers to keep
+up. After 20 minutes the "well done" screen suggests a little break.
 
 ## Look and motion
 
@@ -24,7 +40,7 @@ No accounts, ads or tracking. Stars and finished letters are kept only on the de
   dances when tapped ("Hi! I'm Bunny, Popo's friend.") and dances beside Popo on every "well done" screen.
 - **The "Meet Popo" film** (24 s, made in Blender, source in `D:\popo\film`): on the first visit it waits behind
   a big ▶ (browsers only play sound after a tap), with ✕ to skip; after it the opening plays as usual.
-  The 🎬 button next to the stars plays it again. It is streamed, not saved for offline use.
+  It is on the Watch shelf afterwards. Videos are streamed, not saved for offline use.
 
 ## Run it on this PC
 
@@ -43,6 +59,10 @@ Then open http://localhost:8123.
   `blender --background ..\popo\popo.blend --python render_bunny.py`, then `python post_bunny.py`
 - `assets/meet_popo.mp4`, `assets/film_poster.webp`: the film (960×540) and its poster; remake with
   `encode_film.py -- web` in `D:\popo\film`
+- `assets/hub_*.webp`, `balloon_*.webp`, `rainbow.webp`, `st_*.webp`: the hub buttons, balloons, rainbow and the
+  18 stickers, made in Blender. Remake them in `D:\popo\art\popo`:
+  `blender --background --factory-startup --python build_hub.py`, then `python post_hub.py`
+- `assets/bunny_hello.mp4`, `assets/bunny_poster.webp`: your Bunny video and its poster, for the Watch shelf
 - `manifest.json`, `sw.js`: let the app be installed on a phone and work offline when served over https
 
 To remake the art (in `D:\popo\art\popo`):
